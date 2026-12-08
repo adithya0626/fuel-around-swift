@@ -8,6 +8,33 @@
 import SwiftUI
 
 struct SiteView: View {
+
+    let model : Model
+
     var body : some View {
+        HStack {
+            Image(systemName: model.favourite ? "star.fill" : "star")
+                .foregroundStyle(model.favourite ? .yellow : .primary)
+                .accessibilityHidden(!model.favourite)
+                .accessibilityLabel(Text("Favourite"))
+            VStack(alignment: .leading) {
+                Text(model.brand)
+                    .font(.headline)
+                Text(model.fullAddress)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing) {
+                Text(model.formattedPrice)
+                    .font(.subheadline)
+                    .foregroundStyle( model.priceRange.colour)
+                if let distance = model.formattedDistance {
+                    Text(distance)
+                        .font(.caption)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
