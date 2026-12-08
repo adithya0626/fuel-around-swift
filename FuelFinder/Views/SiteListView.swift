@@ -11,6 +11,10 @@ struct SiteListView: View {
 
     @StateObject private var model = Model()
 
+    private var isPremiumSelected : Bool {
+        return (model.selectedFuel == .e5 || model.selectedFuel == .sdv)
+    }
+
     var body: some View {
         NavigationStack {
             VStack {
@@ -26,14 +30,29 @@ struct SiteListView: View {
                 }
                 .padding(.horizontal)
                 let sites = model.displayedSites
-                List {
-                    ForEach(sites) { site in
-                        SiteView(model: model.rowModel(for: site))
+                ZStack {
+                    List {
+                        ForEach(sites) { site in
+                            SiteView(model: model.rowModel(for: site))
+                        }
                     }
-                }
-                .listStyle(.plain)
-                .refreshable {
-                    await model.load(force: true)
+                    .listStyle(.plain)
+                    .refreshable {
+                        await model.load(force: true)
+                    }
+                    if model.isLoading {
+                        ProgressView("Finding nearby fuel…")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.ultraThinMaterial)
+                            .allowsHitTesting(false) //allows scrolling
+                    }
+                    else if sites.isEmpty {
+                        ContentUnavailableView(
+                            "No petrol stations found",
+                            systemImage: "fuelpump",
+                            description: Text("Try increasing the distance" + (isPremiumSelected ? " or switching to regular fuel" : ""))
+                        )
+                    }
                 }
             }
             .task {
