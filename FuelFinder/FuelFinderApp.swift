@@ -11,7 +11,7 @@ import SwiftUI
 struct FuelFinderApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            SiteListView()
         }
     }
 }
