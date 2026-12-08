@@ -48,5 +48,21 @@ extension SiteListView {
                 favouriteSiteIdsData = (try? JSONEncoder().encode(newValue)) ?? Data()
             }
         }
+
+        func toggleFavourite(siteId: String){
+            var set = favourites
+
+            if set.contains(siteId){
+                set.remove(siteId)
+            } else {
+                set.insert(siteId)
+            }
+            favourites = set
+            objectWillChange.send()
+        }
+
+        func isFavourite(siteId: String) -> Bool {
+            return favourites.contains(siteId)
+        }
     }
 }
