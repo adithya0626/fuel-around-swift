@@ -10,6 +10,9 @@ import SwiftUI
 struct SiteListView: View {
 
     @StateObject private var model = Model()
+    @State private var showFilters = false
+    @State private var draftMaxDistanceMiles: Double = 5.0
+    @State private var draftSortByPrice: Bool = false
 
     private var isPremiumSelected : Bool {
         return (model.selectedFuel == .e5 || model.selectedFuel == .sdv)
@@ -55,9 +58,50 @@ struct SiteListView: View {
                     }
                 }
             }
+            .navigationTitle("Fuel Around")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        draftMaxDistanceMiles = model.maxDistanceMiles
+                        draftSortByPrice = model.sortByPrice
+                        showFilters = true
+                    } label: {
+                        Label("Filters", systemImage: "slider.horizontal.3")
+                    }
+                    .disabled(!model.hasLocation)
+                }
+            }
             .task {
                 if !model.didLoadOnce {
                     await model.load()
+                }
+            }
+        }
+        .sheet(isPresented: $showFilters) {
+            NavigationStack {
+                VStack {
+                    FilterView(maxDistanceMiles: $draftMaxDistanceMiles, sortByPrice: $draftSortByPrice)
+                }
+                .navigationTitle("Filters")
+                .toolbar{
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button (role: .cancel) {
+                            showFilters = false
+                        } label : {
+                            Label("Cancel", systemImage: "xmark")
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button (
+                            role: .confirm
+                        ) {
+                            model.maxDistanceMiles = draftMaxDistanceMiles
+                            model.sortByPrice = draftSortByPrice
+                            showFilters = false
+                        } label : {
+                            Label("Select", systemImage: "checkmark")
+                        }
+                    }
                 }
             }
         }
