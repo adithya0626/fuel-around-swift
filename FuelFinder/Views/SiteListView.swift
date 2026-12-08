@@ -18,6 +18,10 @@ struct SiteListView: View {
         return (model.selectedFuel == .e5 || model.selectedFuel == .sdv)
     }
 
+    private func toggleFavourite(siteId: String){
+        model.toggleFavourite(siteId: siteId)
+    }
+
     var body: some View {
         NavigationStack {
             VStack {
@@ -36,7 +40,11 @@ struct SiteListView: View {
                 ZStack {
                     List {
                         ForEach(sites) { site in
-                            SiteView(model: model.rowModel(for: site))
+                            NavigationLink {
+                                SiteMapView(title: site.displayBrand, id: site.id, coordinate: site.geoLocation.coordinate, favourite: model.isFavourite(siteId: site.id), onToggleFavourite: toggleFavourite(siteId:))
+                            } label: {
+                                SiteView(model: model.rowModel(for: site))
+                            }
                         }
                     }
                     .listStyle(.plain)
