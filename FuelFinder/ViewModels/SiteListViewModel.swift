@@ -139,5 +139,61 @@ extension SiteListView {
             //sort and return the filtered site
             return filteredSites.sorted(by: sortByPrice ? byPrice : byDistance)
         }
+
+        //MARK: - Pricing
+        //cached price ranges (by fuel)
+        private var fuelPriceRanges = [FuelType : ClosedRange<Double>?]()
+        //cached price points (by fuel)
+        private var lowerThirdPricePoint = [FuelType : Double?]()
+        private var upperThirdPricePoint = [FuelType : Double?]()
+        private var priceRangeForSelectedFuel : ClosedRange<Double> {
+
+            guard !displayedSites.isEmpty else {
+                return 1...2   // safe dummy range while loading
+            }
+
+            //note that fuelPriceRanges[selectedFuel] needs unwrapping twice
+            //if you were to declare the type of a variable for fuelPriceRanges[selectedFuel] it would be ClosedRange<Double>??
+            //this is because there could be no key/value pair in the dictionary, and if there is, the value could be nil
+            if let cachedRange : ClosedRange<Double>? = fuelPriceRanges[selectedFuel] {
+                //if we're here, then there was an optional value for the key
+                if let cachedRange : ClosedRange<Double>{
+                    //if we're here, the value for the key was not nil
+                    return cachedRange
+                }
+            }
+
+            var min = displayedSites[0].price(selectedFuel: selectedFuel)!
+            var max = min
+
+            for site in displayedSites {
+                if let price = site.price(selectedFuel: selectedFuel){
+                    if price < min {
+                        min = price
+                    }
+                    if price > max {
+                        max = price
+                    }
+                }
+            }
+
+            fuelPriceRanges[selectedFuel] = min...max
+            return min...max
+        }
+        func bracket(for price: Double?) -> PriceBracket {
+            guard let price else {return .mid}
+            //get the existing price bracket for this fuel, or calculate it if needed
+            lowerThirdPricePoint[selectedFuel] = lowerThirdPricePoint[selectedFuel] ?? ((priceRangeForSelectedFuel.upperBound -
+                priceRangeForSelectedFuel.lowerBound) / 3.0) + priceRangeForSelectedFuel.lowerBound
+            upperThirdPricePoint[selectedFuel] = upperThirdPricePoint[selectedFuel] ?? priceRangeForSelectedFuel.upperBound -
+                ((priceRangeForSelectedFuel.upperBound - priceRangeForSelectedFuel.lowerBound) / 3.0)
+            if (price < lowerThirdPricePoint[selectedFuel]!!) {
+                return .low
+            }
+            if (price > upperThirdPricePoint[selectedFuel]!!){
+                return.high
+            }
+            return .mid
+        }
     }
 }
