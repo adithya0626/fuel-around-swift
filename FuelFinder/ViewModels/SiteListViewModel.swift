@@ -222,5 +222,16 @@ extension SiteListView {
             didLoadOnce = true
             lastLoad = Date.now
         }
+
+        //MARK: Row data
+        func rowModel(for site: Site) -> SiteView.Model {
+            SiteView.Model(
+                site: site,
+                fuelType: selectedFuel,
+                priceRange: bracket(for: site.price(selectedFuel: selectedFuel)),
+                distance: distance(to: site),
+                favourite: isFavourite(siteId: site.id)
+            )
+        }
     }
 }
