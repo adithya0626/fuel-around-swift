@@ -195,5 +195,32 @@ extension SiteListView {
             }
             return .mid
         }
+
+        //MARK: Networking
+        private var lastLoad : Date? = nil
+        @MainActor
+        func load(force: Bool = false) async {
+
+            guard !isLoading else {return}
+
+            let refreshInterval : TimeInterval = 30 * 60
+            if !force, let lastLoad, Date().timeIntervalSince(lastLoad) < refreshInterval {
+                return //data has been recently refreshed, don't refresh so soon
+            }
+
+            isLoading = true
+            defer {isLoading = false} //future proofing for potential throwing logic
+
+            let newSites =  await service.fetchAllSites()
+
+            //clear cache
+            for key in fuelPriceRanges.keys {
+                fuelPriceRanges[key] = nil
+            }
+
+            sites = newSites
+            didLoadOnce = true
+            lastLoad = Date.now
+        }
     }
 }
