@@ -92,5 +92,52 @@ extension SiteListView {
         private func distance(to site: Site) -> CLLocationDistance? {
             return location?.distance(from: site.geoLocation)
         }
+
+        // MARK: Filter and sort
+        var displayedSites: [Site] {
+
+            //can't show nearby sites if there is no location
+            if !hasLocation {return []}
+
+            //get distance in metres
+            let maxDistance : CLLocationDistance = maxDistanceMiles * 1609.34
+
+            //array for filtered sites
+            var filteredSites = [Site]()
+
+            for site in sites {
+
+                //does the site have the selected fuel
+                if site.price(selectedFuel: selectedFuel) == nil { continue }
+
+                //has the user searched for a brand and does it match
+                if !searchText.isEmpty && !site.displayBrand.lowercased().localizedCaseInsensitiveContains(searchText) { continue }
+
+                //is the user choosing to show favourites and is the site a favourite
+                if showFavourites && !isFavourite(siteId: site.id) { continue }
+
+                //can the distance be calculated
+                guard let distance = distance(to: site) else { continue }
+
+                //is it close enough, or a favourite
+                if distance > maxDistance && !showFavourites { continue }
+
+                //made it through all the filters, add the site to the list
+                filteredSites.append(site)
+            }
+
+            //these functions force unwrap optionals we know to have values in the context of the filtered sites
+            //it's safer to keep them here to avoid them being called in some other context where they could fail
+            func byDistance(firstSite: Site, secondSite: Site) -> Bool {
+                return distance(to: firstSite)! < distance(to: secondSite)!
+            }
+
+            func byPrice(firstSite: Site, secondSite: Site) -> Bool {
+                return firstSite.price(selectedFuel: selectedFuel)! < secondSite.price(selectedFuel: selectedFuel)!
+            }
+
+            //sort and return the filtered site
+            return filteredSites.sorted(by: sortByPrice ? byPrice : byDistance)
+        }
     }
 }
