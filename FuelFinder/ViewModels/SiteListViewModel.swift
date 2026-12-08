@@ -64,5 +64,33 @@ extension SiteListView {
         func isFavourite(siteId: String) -> Bool {
             return favourites.contains(siteId)
         }
+
+        //MARK: Dependencies
+        private let service = SiteService()
+        private let locationManager = LocationManager()
+
+        //MARK: Location handling
+        private var location : CLLocation? {
+            get {
+                switch locationMode {
+                case .device:
+                    return locationManager.location
+                case .manual(let location):
+                    return location
+                }
+            }
+        }
+        var hasLocation: Bool { location != nil }
+        func useDeviceLocation() {
+            locationMode = .device
+            locationManager.start()
+        }
+        func useManualLocation(_ location: CLLocation) {
+            locationMode = .manual(location)
+            locationManager.stop()
+        }
+        private func distance(to site: Site) -> CLLocationDistance? {
+            return location?.distance(from: site.geoLocation)
+        }
     }
 }
