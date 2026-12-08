@@ -105,3 +105,28 @@ extension Site {
 struct SitesResponse: Decodable {
     let stations: [Site]
 }
+
+#if DEBUG
+extension Site {
+    static let preview: Site = {
+        let json = """
+        {
+              "site_id": "gcqfn1wd5k4j",
+              "brand": "Asda",
+              "address": "Abbey Park - North London Road, Coventry",
+              "postcode": "CV3 4AR",
+              "location": {
+                "latitude": 52.3914,
+                "longitude": -1.4868
+              },
+              "prices": {
+                "E10": 128.7,
+                "B7": 136.7
+              }
+            }
+"""
+        let data = Data(json.utf8)
+        return try! JSONDecoder().decode(Site.self, from: data)
+    }()
+}
+#endif

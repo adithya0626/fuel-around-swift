@@ -38,3 +38,13 @@ struct SiteView: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#Preview ("Favourite low price, light"){
+    let model = SiteView.Model(site: .preview, fuelType: .e10, priceRange: .low, distance: 13546, favourite: true)
+    SiteView(model: model).padding()
+}
+
+#Preview ("Non-favourite high price, dark"){
+    let model = SiteView.Model(site: .preview, fuelType: .e10, priceRange: .high, distance: 130)
+    SiteView(model: model).padding().preferredColorScheme(.dark)
+}
