@@ -32,6 +32,9 @@ struct SiteMapView: View {
                     Image(systemName: favourite ? "star.fill" : "star").foregroundStyle(.yellow, .secondary)
                 }
             }
+            ToolbarItem(placement: .primaryAction) {
+                DirectionsMenu(location: CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude), name: title)
+            }
         }
     }
 }
