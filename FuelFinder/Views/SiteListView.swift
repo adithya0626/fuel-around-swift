@@ -68,6 +68,13 @@ struct SiteListView: View {
             }
             .navigationTitle("Fuel Around")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        model.showFavourites.toggle()
+                    } label: {
+                        Image(systemName: model.showFavourites ? "star.fill" : "star").foregroundStyle(.yellow, .secondary)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         draftMaxDistanceMiles = model.maxDistanceMiles
